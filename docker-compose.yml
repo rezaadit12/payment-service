@@ -1,9 +1,9 @@
 # name: booking-order-app
 services:
-  user-service:
+  payment-service:
     container_name: payment-service
     platform: linux/amd64
-    # image: rezawiber/user-service:1
+    image: rezawiber/payment-service:1
     build:
       context: .
       dockerfile: Dockerfile

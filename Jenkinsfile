@@ -44,6 +44,8 @@ pipeline {
                 env.TARGET_BRANCH = 'main'
             } else if (env.GIT_BRANCH == 'origin/development') {
                 env.TARGET_BRANCH = 'development'
+            } else if (env.GIT_BRANCH == 'origin/master') {
+                env.TARGET_BRANCH = 'master'
             }
 
             echo "TARGET_BRANCH: ${env.TARGET_BRANCH}"
@@ -54,7 +56,7 @@ pipeline {
         stage('Checkout Code') {
         steps {
             script {
-            def repoUrl = 'https://github.com/Mini-Soccer-Project/payment-service.git'
+            def repoUrl = 'https://github.com/rezaadit12/payment-service.git'
 
             checkout([$class: 'GitSCM',
                 branches: [
@@ -107,7 +109,7 @@ pipeline {
             sh """
             git config --global user.name 'Jenkins CI'
             git config --global user.email 'jenkins@company.com'
-            git remote set-url origin https://${GITHUB_CREDENTIALS_USR}:${GITHUB_CREDENTIALS_PSW}@github.com/Mini-Soccer-Project/payment-service.git
+            git remote set-url origin https://${GITHUB_CREDENTIALS_USR}:${GITHUB_CREDENTIALS_PSW}@github.com/rezaadit12/payment-service.git
             git add docker-compose.yaml
             git commit -m 'Update image version to ${TARGET_BRANCH}-${currentBuild.number} [skip ci]' || echo 'No changes to commit'
             git pull origin ${TARGET_BRANCH} --rebase
@@ -120,7 +122,7 @@ pipeline {
         stage('Deploy to Remote Server') {
         steps {
             script {
-            def targetDir = "/home/faisalilhami/mini-soccer-project/paymet-service"
+            def targetDir = "/home/reza/mini-soccer-project/payment-service"
             def sshCommandToServer = """
             ssh -o StrictHostKeyChecking=no -i ${SSH_KEY} ${USERNAME}@${HOST} '
                 if [ -d "${targetDir}/.git" ]; then
@@ -129,14 +131,14 @@ pipeline {
                     git pull origin "${TARGET_BRANCH}"
                 else
                     echo "Directory does not exist. Cloning repository."
-                    git clone -b "${TARGET_BRANCH}" git@github.com:Mini-Soccer-Project/paymet-service.git "${targetDir}"
+                    git clone -b "${TARGET_BRANCH}" git@github.com:rezaadit12/payment-service.git "${targetDir}"
                     cd "${targetDir}"
                 fi
 
                 cp .env.example .env
                 sed -i "s/^TIMEZONE=.*/TIMEZONE=Asia\\/Jakarta/" "${targetDir}/.env"
                 sed -i "s/^CONSUL_HTTP_URL=.*/CONSUL_HTTP_URL=${CONSUL_HTTP_URL}/" "${targetDir}/.env"
-                sed -i "s/^CONSUL_HTTP_PATH=.*/CONSUL_HTTP_PATH=backend\\/paymet-service/" "${targetDir}/.env"
+                sed -i "s/^CONSUL_HTTP_PATH=.*/CONSUL_HTTP_PATH=backend\\/payment-service/" "${targetDir}/.env"
                 sed -i "s/^CONSUL_HTTP_TOKEN=.*/CONSUL_HTTP_TOKEN=${CONSUL_HTTP_TOKEN}/" "${targetDir}/.env"
                 sed -i "s/^CONSUL_WATCH_INTERVAL_SECONDS=.*/CONSUL_WATCH_INTERVAL_SECONDS=${CONSUL_WATCH_INTERVAL_SECONDS}/" "${targetDir}/.env"
                 sudo docker compose up -d --build --force-recreate
